@@ -1,0 +1,40 @@
+name: Publish n8n-nodes-shortconvos
+
+on:
+  push:
+    tags:
+      - "n8n-nodes-shortconvos-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: integrations/n8n-node/n8n-nodes-shortconvos
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Install devDependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build and test
+        run: |
+          npm run build
+          npm test
+
+      - name: Publish to npm with provenance
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

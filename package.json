@@ -1,0 +1,55 @@
+{
+  "name": "n8n-nodes-shortconvos",
+  "version": "1.0.0",
+  "description": "n8n community node for ShortConvos public read-only Daily Scenario, Scenario Catalog, and Published Voice Pitch Reference endpoints.",
+  "keywords": [
+    "n8n-community-node-package",
+    "shortconvos",
+    "voice",
+    "pitch",
+    "acoustics",
+    "conversation"
+  ],
+  "license": "MIT",
+  "homepage": "https://shortconvos.com/developers",
+  "author": {
+    "name": "ShortConvos (Known by One)",
+    "email": "hello@shortconvos.com",
+    "url": "https://shortconvos.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TaroSchenker/n8n-nodes-shortconvos.git"
+  },
+  "main": "dist/nodes/ShortConvos/ShortConvos.node.js",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "nodes": [
+      "dist/nodes/ShortConvos/ShortConvos.node.js"
+    ]
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "npm run clean && tsc -p tsconfig.json && node scripts/copy-assets.mjs",
+    "test": "node --test test/shortconvos.test.mjs",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "dependencies": {},
+  "peerDependencies": {
+    "n8n-workflow": ">=1.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0"
+  },
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "bugs": {
+    "url": "https://github.com/TaroSchenker/n8n-nodes-shortconvos/issues"
+  }
+}
