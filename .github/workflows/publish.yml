@@ -13,9 +13,6 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: integrations/n8n-node/n8n-nodes-shortconvos
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
