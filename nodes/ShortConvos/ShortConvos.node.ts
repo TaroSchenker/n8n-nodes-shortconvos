@@ -4,77 +4,19 @@ import {
   type ShortConvosOperation,
 } from "./client";
 
-/**
- * Minimal structural n8n-workflow interfaces so this package ships with
- * ZERO runtime dependencies while remaining 100% compatible with n8n Nodes API v1.
- */
-export interface INodePropertyOptions {
-  name: string;
-  value: string;
-  description?: string;
-  action?: string;
-}
-
-export interface INodeProperties {
-  displayName: string;
-  name: string;
-  type: "options" | "string" | "number";
-  noDataExpression?: boolean;
-  default: string | number;
-  description?: string;
-  placeholder?: string;
-  displayOptions?: {
-    show?: Record<string, Array<string | number | boolean>>;
-  };
-  typeOptions?: {
-    minValue?: number;
-    maxValue?: number;
-    numberPrecision?: number;
-  };
-  options?: INodePropertyOptions[];
-}
-
-export interface INodeTypeDescription {
-  displayName: string;
-  name: string;
-  icon: string;
-  group: string[];
-  version: number;
-  subtitle: string;
-  description: string;
-  defaults: { name: string };
-  inputs: string[];
-  outputs: string[];
-  usableAsTool?: boolean;
-  properties: INodeProperties[];
-}
-
-export interface INodeExecutionData {
-  json: Record<string, unknown>;
-  pairedItem?: { item: number };
-}
-
-export interface IHttpRequestOptions {
-  method: "GET";
-  url: string;
-  qs?: Record<string, string>;
-  json?: boolean;
-  headers?: Record<string, string>;
-}
-
-export interface IExecuteFunctions {
-  getInputData(): INodeExecutionData[];
-  getNodeParameter(name: string, itemIndex: number, fallback?: unknown): unknown;
-  continueOnFail(): boolean;
-  helpers: {
-    httpRequest(options: IHttpRequestOptions): Promise<unknown>;
-  };
-}
-
-export interface INodeType {
-  description: INodeTypeDescription;
-  execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]>;
-}
+import type {
+  IDataObject,
+  IExecuteFunctions,
+  INodeExecutionData,
+  INodeType,
+  INodeTypeDescription,
+  JsonObject,
+} from "n8n-workflow";
+import {
+  NodeApiError,
+  NodeConnectionTypes,
+  NodeOperationError,
+} from "n8n-workflow";
 
 export class ShortConvos implements INodeType {
   description: INodeTypeDescription = {
@@ -89,8 +31,8 @@ export class ShortConvos implements INodeType {
     defaults: {
       name: "ShortConvos",
     },
-    inputs: ["main"],
-    outputs: ["main"],
+    inputs: [NodeConnectionTypes.Main],
+    outputs: [NodeConnectionTypes.Main],
     usableAsTool: true,
     properties: [
       {
@@ -117,7 +59,7 @@ export class ShortConvos implements INodeType {
           {
             name: "Get Pitch Reference",
             value: "pitchReference",
-            action: "Get published vocal pitch reference and Hz-to-note lookup",
+            action: "Get published vocal pitch reference and nearest note",
             description:
               "Fetch published adult conversational pitch reference bands (Baken & Orlikoff / Simpson) and optionally map Hz to a musical note",
           },
@@ -150,10 +92,10 @@ export class ShortConvos implements INodeType {
         },
         options: [
           { name: "All Packs", value: "all" },
-          { name: "Everyday Nerve", value: "everyday-nerve" },
-          { name: "Money & Work", value: "money-career" },
           { name: "Doors & Desks", value: "doors-desks" },
+          { name: "Everyday Nerve", value: "everyday-nerve" },
           { name: "Everyday Social & Calls", value: "everyday-social" },
+          { name: "Money & Work", value: "money-career" },
           { name: "Sales & Pitching", value: "sales-gatekeepers" },
         ],
       },
@@ -164,20 +106,12 @@ export class ShortConvos implements INodeType {
         default: "",
         placeholder: "140",
         description:
-          "Optional speaking fundamental frequency in Hz (50–500) to map to nearest musical note and vocal register band.",
+          "Optional speaking fundamental frequency in Hz (50–500) to map to nearest musical note and vocal register band",
         displayOptions: {
           show: {
             operation: ["pitchReference"],
           },
         },
-      },
-      {
-        displayName: "Base URL",
-        name: "baseUrl",
-        type: "string",
-        default: DEFAULT_BASE_URL,
-        description:
-          "ShortConvos API origin (defaults to https://shortconvos.com).",
       },
     ],
   };
@@ -191,9 +125,6 @@ export class ShortConvos implements INodeType {
         const operation = String(
           this.getNodeParameter("operation", i, "dailyScenario")
         ) as ShortConvosOperation;
-        const baseUrl = String(
-          this.getNodeParameter("baseUrl", i, DEFAULT_BASE_URL)
-        );
 
         const date =
           operation === "dailyScenario"
@@ -209,7 +140,7 @@ export class ShortConvos implements INodeType {
             : undefined;
 
         const spec = buildShortConvosRequest(operation, {
-          baseUrl,
+          baseUrl: DEFAULT_BASE_URL,
           date,
           pack,
           hz,
@@ -231,7 +162,7 @@ export class ShortConvos implements INodeType {
             : { data: response };
 
         returnData.push({
-          json: payload,
+          json: payload as IDataObject,
           pairedItem: { item: i },
         });
       } catch (error) {
@@ -244,7 +175,14 @@ export class ShortConvos implements INodeType {
           });
           continue;
         }
-        throw error;
+        if (error instanceof NodeOperationError) {
+          throw new NodeOperationError(this.getNode(), error.message, {
+            itemIndex: i,
+          });
+        }
+        throw new NodeApiError(this.getNode(), error as JsonObject, {
+          itemIndex: i,
+        });
       }
     }
 

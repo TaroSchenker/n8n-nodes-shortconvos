@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-shortconvos",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "n8n community node for ShortConvos public read-only Daily Scenario, Scenario Catalog, and Published Voice Pitch Reference endpoints.",
   "keywords": [
     "n8n-community-node-package",
@@ -41,10 +41,11 @@
   },
   "dependencies": {},
   "peerDependencies": {
-    "n8n-workflow": ">=1.0.0"
+    "n8n-workflow": "*"
   },
   "devDependencies": {
-    "typescript": "^5.8.0"
+    "typescript": "^5.8.0",
+    "n8n-workflow": "^1.82.0"
   },
   "engines": {
     "node": ">=18.17.0"
