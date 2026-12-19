@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-shortconvos",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "n8n community node for ShortConvos public read-only Daily Scenario, Scenario Catalog, and Published Voice Pitch Reference endpoints.",
   "keywords": [
     "n8n-community-node-package",
